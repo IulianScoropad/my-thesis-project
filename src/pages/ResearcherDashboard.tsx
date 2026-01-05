@@ -180,7 +180,7 @@ export const ResearcherDashboard: React.FC = () => {
                           ))}
                         </div>
                         <p className="text-sm text-slate-500">
-                          Available Slots: <span className="font-medium">{topic.availableSlots}</span>
+                          Available Slots: <span className="font-medium">{topic.maxStudents}</span>
                         </p>
                       </div>
                     </div>

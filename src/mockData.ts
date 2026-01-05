@@ -24,6 +24,17 @@ export const mockUsers: User[] = [
     password: 'student123',
     role: 'student',
     department: 'Computer Science'
+  },
+
+  // Adaugam personajul Ana Marinescu (Candidat Doctorat)
+  {
+    id: 'student-ana',
+    name: 'Ana Marinescu',
+    email: 'ana.marinescu@student.tms.ro',
+    password: 'phd123',
+    role: 'student', // Rol de student, dar aplica la PhD
+    department: 'Informatics',
+    bio: 'Absolvent master, interesată de ML interpretabil'
   }
 ];
 
@@ -31,12 +42,15 @@ export const mockTopics: Topic[] = [
   {
     id: 'topic-1',
     title: 'Machine Learning Applications in Healthcare',
-    description: 'Explore the use of ML algorithms for disease prediction and patient care optimization.',
+    description: 'Explore the use of ML algorithms for disease prediction.',
+    objectives: 'Implementare model predictiv, Analiza datelor medicale',
     type: 'thesis',
+    level: 'bachelor',
     supervisorId: 'prof-1',
     tags: ['Machine Learning', 'Healthcare', 'Data Science'],
-    availableSlots: 2,
-    createdAt: '2024-01-15'
+    visibility: 'public',
+    createdAt: '2024-01-15',
+    maxStudents: 2
   },
   {
     id: 'topic-2',
@@ -45,17 +59,21 @@ export const mockTopics: Topic[] = [
     type: 'thesis',
     supervisorId: 'prof-1',
     tags: ['Blockchain', 'Supply Chain', 'Distributed Systems'],
-    availableSlots: 1,
+    visibility: 'public',
+    level: 'bachelor',
+    maxStudents: 1,
     createdAt: '2024-01-20'
   },
   {
     id: 'topic-3',
-    title: 'Natural Language Processing for Romanian Language',
-    description: 'Develop NLP models specifically optimized for Romanian language understanding.',
+    title: 'Natural Language Processing for Romanian',
+    description: 'Develop NLP models optimized for Romanian.',
     type: 'research',
+    level: 'master',
     supervisorId: 'res-1',
     tags: ['NLP', 'AI', 'Romanian Language'],
-    availableSlots: 3,
+    maxStudents: 3,
+    visibility: 'public',
     createdAt: '2024-02-01'
   },
   {
@@ -65,7 +83,9 @@ export const mockTopics: Topic[] = [
     type: 'research',
     supervisorId: 'res-1',
     tags: ['Computer Vision', 'Autonomous Systems', 'Deep Learning'],
-    availableSlots: 2,
+    maxStudents: 2,
+    level: 'master',        // Adăugat: Nivel studii
+    visibility: 'public',   // Adăugat: Vizibilitate
     createdAt: '2024-02-05'
   },
   {
@@ -75,7 +95,9 @@ export const mockTopics: Topic[] = [
     type: 'thesis',
     supervisorId: 'prof-1',
     tags: ['Security', 'IoT', 'Network Security'],
-    availableSlots: 1,
+    maxStudents: 1,         // Corectat: din availableSlots în maxStudents
+    level: 'bachelor',      // Adăugat: Nivel studii
+    visibility: 'public',   // Adăugat: Vizibilitate
     createdAt: '2024-02-10'
   },
   {
@@ -85,7 +107,9 @@ export const mockTopics: Topic[] = [
     type: 'research',
     supervisorId: 'res-1',
     tags: ['Quantum Computing', 'Algorithms', 'Optimization'],
-    availableSlots: 1,
+    maxStudents: 1,         // Corectat: din availableSlots în maxStudents
+    level: 'phd',           // Adăugat: Nivel Doctorat (pentru scenariul Ana Marinescu)
+    visibility: 'public',   // Adăugat: Vizibilitate
     createdAt: '2024-02-12'
   }
 ];
@@ -122,7 +146,11 @@ export const mockProjects: Project[] = [
     id: 'proj-1',
     title: 'Natural Language Processing for Romanian Language',
     description: 'Developing state-of-the-art NLP models for Romanian.',
-    researcherId: 'res-1',
+    topicId: 'topic-3', // Legat de tema de cercetare NLP
+    studentId: 'student-1', // Ioana Ionescu
+    supervisorId: 'res-1', // Dr. Elena Dumitrache
+    status: 'active',
+    startedAt: '2024-02-20',
     milestones: [
       { id: 'm-1', title: 'Data Collection and Preprocessing', completed: true, dueDate: '2024-01-30' },
       { id: 'm-2', title: 'Model Training and Evaluation', completed: true, dueDate: '2024-02-28' },
@@ -130,35 +158,52 @@ export const mockProjects: Project[] = [
       { id: 'm-4', title: 'Paper Submission', completed: false, dueDate: '2024-04-30' }
     ],
     files: [
-      { id: 'f-1', name: 'dataset_v1.csv', uploadedAt: '2024-01-15', size: '2.4 GB' },
-      { id: 'f-2', name: 'training_results.pdf', uploadedAt: '2024-02-20', size: '1.2 MB' },
-      { id: 'f-3', name: 'model_architecture.py', uploadedAt: '2024-02-25', size: '45 KB' }
-    ]
+      { id: 'f-1', name: 'dataset_v1.csv', uploadedAt: '2024-01-15', size: '2.4 GB', type: 'text/csv', uploadedBy: 'student-1', version: 1 },
+      { id: 'f-2', name: 'training_results.pdf', uploadedAt: '2024-02-20', size: '1.2 MB', type: 'application/pdf', uploadedBy: 'student-1', version: 1 },
+      { id: 'f-3', name: 'model_architecture.py', uploadedAt: '2024-02-25', size: '45 KB', type: 'text/x-python', uploadedBy: 'student-1', version: 1 }
+    ],
+    messages: [],
+    meetings: [],
+    researcherId: undefined
   },
   {
     id: 'proj-2',
     title: 'Computer Vision for Autonomous Vehicles',
     description: 'Advanced object detection and scene understanding research.',
-    researcherId: 'res-1',
+    topicId: 'topic-4', // Legat de tema Computer Vision
+    studentId: 'student-2', // Andrei Marinescu
+    supervisorId: 'res-1', // Dr. Elena Dumitrache
+    status: 'active',
+    startedAt: '2024-03-01',
     milestones: [
       { id: 'm-5', title: 'Literature Review', completed: true, dueDate: '2024-02-15' },
       { id: 'm-6', title: 'Dataset Preparation', completed: false, dueDate: '2024-03-15' },
       { id: 'm-7', title: 'Algorithm Development', completed: false, dueDate: '2024-05-01' }
     ],
     files: [
-      { id: 'f-4', name: 'literature_review.pdf', uploadedAt: '2024-02-14', size: '3.1 MB' }
-    ]
+      { id: 'f-4', name: 'literature_review.pdf', uploadedAt: '2024-02-14', size: '3.1 MB', type: 'application/pdf', uploadedBy: 'student-2', version: 1 }
+    ],
+    messages: [],
+    meetings: [],
+    researcherId: undefined
   },
   {
     id: 'proj-3',
     title: 'Quantum Computing Algorithms',
     description: 'Research on quantum optimization algorithms.',
-    researcherId: 'res-1',
+    topicId: 'topic-6', // Legat de tema Quantum
+    studentId: 'student-ana', // Ana Marinescu (PhD Candidate)
+    supervisorId: 'res-1', // Dr. Elena Dumitrache
+    status: 'active',
+    startedAt: '2024-03-10',
     milestones: [
       { id: 'm-8', title: 'Theoretical Framework', completed: false, dueDate: '2024-04-01' },
       { id: 'm-9', title: 'Simulation Implementation', completed: false, dueDate: '2024-06-01' }
     ],
-    files: []
+    files: [],
+    messages: [],
+    meetings: [],
+    researcherId: undefined
   }
 ];
 

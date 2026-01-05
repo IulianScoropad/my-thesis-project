@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
-import { Topic, Application, Project, User, Milestone, ProjectFile, Message, Meeting } from '../types';
+import { Topic, Application, Project, User, Milestone, ProjectFile, Message, Meeting, ApplicationStatus } from '../types';
 import { mockTopics as initialTopics, mockApplications as initialApplications, mockProjects as initialProjects, mockUsers } from '../mockData';
 
 interface DataContextType {
@@ -13,11 +13,11 @@ interface DataContextType {
   deleteTopic: (topicId: string) => void;
 
   addApplication: (application: Application) => void;
-  updateApplicationStatus: (applicationId: string, status: 'approved' | 'rejected') => void;
+  updateApplicationStatus: (applicationId: string, status: ApplicationStatus) => void;
   getApplicationsByTopic: (topicId: string) => Application[];
   getApplicationsByStudent: (studentId: string) => Application[];
 
-  addProject: (project: Project) => void;
+  addProject: (project: Partial<Project>) => void;
   updateProject: (projectId: string, updates: Partial<Project>) => void;
   getProjectsByStudent: (studentId: string) => Project[];
   getProjectsBySupervisor: (supervisorId: string) => Project[];
@@ -76,9 +76,13 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     setApplications(prev => [...prev, application]);
   };
 
-  const updateApplicationStatus = (applicationId: string, status: 'approved' | 'rejected') => {
+  const updateApplicationStatus = (applicationId: string, status: ApplicationStatus) => {
     setApplications(prev =>
-      prev.map(app => (app.id === applicationId ? { ...app, status, reviewedAt: new Date().toISOString() } : app))
+      prev.map(app =>
+        app.id === applicationId
+          ? { ...app, status, reviewedAt: status === 'pending' ? undefined : new Date().toISOString() }
+          : app
+      )
     );
 
     if (status === 'approved') {
@@ -86,6 +90,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       const topic = topics.find(t => t.id === application?.topicId);
       if (application && topic) {
         const newProject: Project = {
+          researcherId: undefined,
           id: `proj-${Date.now()}`,
           topicId: application.topicId,
           studentId: application.studentId,
@@ -112,8 +117,23 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     return applications.filter(app => app.studentId === studentId);
   };
 
-  const addProject = (project: Project) => {
-    setProjects(prev => [project, ...prev]);
+  const addProject = (project: Partial<Project>) => {
+    const fullProject: Project = {
+      researcherId: project.researcherId,
+      id: project.id ?? `proj-${Date.now()}`,
+      topicId: project.topicId ?? '',
+      studentId: project.studentId ?? '',
+      supervisorId: project.supervisorId ?? '',
+      title: project.title ?? 'Untitled Project',
+      description: project.description,
+      status: (project.status ?? 'active') as Project['status'],
+      milestones: project.milestones ?? [],
+      files: project.files ?? [],
+      messages: project.messages ?? [],
+      meetings: project.meetings ?? [],
+      startedAt: project.startedAt ?? new Date().toISOString()
+    };
+    setProjects(prev => [fullProject, ...prev]);
   };
 
   const updateProject = (projectId: string, updates: Partial<Project>) => {

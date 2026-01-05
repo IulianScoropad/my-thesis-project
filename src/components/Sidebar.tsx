@@ -6,7 +6,6 @@ import {
   Users,
   FlaskConical,
   Search,
-  User,
   LogOut,
   X
 } from 'lucide-react';

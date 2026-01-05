@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { LogIn, AlertCircle, Copy, Check, GraduationCap } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
+
 export const Landing: React.FC = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
@@ -56,7 +57,7 @@ export const Landing: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-transparent flex items-center justify-center p-4">
       <div className="max-w-5xl w-full grid lg:grid-cols-2 gap-8">
         <div className="bg-white rounded-2xl shadow-xl p-8 lg:p-10">
           <div className="mb-8">

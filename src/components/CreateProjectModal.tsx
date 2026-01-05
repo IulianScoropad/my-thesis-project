@@ -26,12 +26,19 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
     if (!title.trim() || !description.trim() || !currentUser) return;
 
     const newProject: Project = {
+      researcherId: currentUser.id,
       id: `proj-${Date.now()}`,
+      topicId: '',
+      studentId: '',
+      supervisorId: currentUser.id,
       title: title.trim(),
       description: description.trim(),
-      researcherId: currentUser.id,
+      status: 'active',
+      startedAt: new Date().toISOString(),
       milestones: [],
-      files: []
+      files: [],
+      messages: [],
+      meetings: []
     };
 
     addProject(newProject);

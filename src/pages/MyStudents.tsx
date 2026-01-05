@@ -1,6 +1,6 @@
 import React from 'react';
 import { Layout } from '../components/Layout';
-import { Users, Mail, BookOpen, ArrowLeft } from 'lucide-react';
+import { Users, Mail, BookOpen, ArrowLeft, ExternalLink } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useData } from '../contexts/DataContext';
 import { useNavigate } from 'react-router-dom';
@@ -14,6 +14,7 @@ export const MyStudents: React.FC = () => {
   const myTopics = topics.filter(topic => topic.supervisorId === currentUser?.id);
   const myTopicIds = new Set(myTopics.map(t => t.id));
 
+  // Găsim studenții aprobați
   const acceptedApplications = applications.filter(
     app => myTopicIds.has(app.topicId) && app.status === 'approved'
   );
@@ -27,7 +28,7 @@ export const MyStudents: React.FC = () => {
 
   const getStudentEmail = (studentId: string) => {
     const student = mockUsers.find(u => u.id === studentId);
-    return student?.email || 'N/A';
+    return student?.email || 'student@univ.tms.ro';
   };
 
   const getTopicTitle = (topicId: string) => {
@@ -35,91 +36,73 @@ export const MyStudents: React.FC = () => {
   };
 
   return (
-    <Layout title="My Students">
+    <Layout title="Studenții Mei">
       <div className="max-w-7xl mx-auto">
-        <button
-          onClick={() => navigate('/dashboard')}
-          className="mb-6 flex items-center gap-2 text-slate-600 hover:text-slate-900 transition-colors font-medium"
-        >
-          <ArrowLeft size={20} />
-          Back to Dashboard
+        <button onClick={() => navigate('/dashboard')} className="mb-6 flex items-center gap-2 text-slate-600 hover:text-slate-900 font-medium">
+          <ArrowLeft size={20} /> Înanpoi la Dashboard
         </button>
 
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 mb-8 p-6">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-              <Users className="text-blue-600" size={24} />
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 mb-8 p-6 flex items-center gap-4">
+            <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+              <Users className="text-green-600" size={24} />
             </div>
             <div>
-              <h2 className="text-2xl font-bold text-slate-800">My Students</h2>
-              <p className="text-slate-600">
-                Students who have been accepted to your thesis topics
-              </p>
+              <h2 className="text-2xl font-bold text-slate-800">Studenți în Coordonare</h2>
+              <p className="text-slate-600">Listă cu studenții acceptați pentru teze de licență/disertație sau cercetare.</p>
             </div>
-          </div>
         </div>
 
         {acceptedApplications.length === 0 ? (
-          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-12">
-            <div className="text-center">
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-12 text-center">
               <Users className="mx-auto text-slate-300 mb-4" size={64} />
-              <h3 className="text-xl font-semibold text-slate-800 mb-2">
-                No Students Yet
-              </h3>
-              <p className="text-slate-600">
-                Students will appear here once you approve their applications
-              </p>
-            </div>
+              <h3 className="text-xl font-semibold text-slate-800 mb-2">Nu ai studenți încă</h3>
+              <p className="text-slate-600">Aici vor apărea studenții după ce le aprobi aplicațiile.</p>
           </div>
         ) : (
           <div className="grid gap-6">
             {acceptedApplications.map((app) => (
-              <div
-                key={app.id}
-                className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 hover:shadow-md transition-shadow"
-              >
-                <div className="flex items-start gap-6">
-                  <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-2xl flex-shrink-0">
-                    {getStudentName(app.studentId).charAt(0)}
+              <div key={app.id} className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 hover:shadow-md transition-shadow">
+                <div className="flex flex-col md:flex-row gap-6">
+                  {/* Avatar si Info Student */}
+                  <div className="flex items-start gap-4 min-w-[200px]">
+                    <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-2xl">
+                        {getStudentName(app.studentId).charAt(0)}
+                    </div>
+                    <div>
+                        <h3 className="text-xl font-bold text-slate-800">{getStudentName(app.studentId)}</h3>
+                        <div className="flex items-center gap-2 text-slate-600 text-sm mt-1">
+                          <Mail size={14} /> {getStudentEmail(app.studentId)}
+                        </div>
+                    </div>
                   </div>
 
-                  <div className="flex-1">
-                    <div className="flex items-start justify-between mb-4">
-                      <div>
-                        <h3 className="text-xl font-bold text-slate-800 mb-1">
-                          {getStudentName(app.studentId)}
-                        </h3>
-                        <div className="flex items-center gap-2 text-slate-600 mb-2">
-                          <Mail size={16} />
-                          <span className="text-sm">{getStudentEmail(app.studentId)}</span>
-                        </div>
-                      </div>
-                      <span className="px-3 py-1 bg-green-100 text-green-700 text-sm font-medium rounded-full">
-                        Active
-                      </span>
-                    </div>
-
+                  {/* Detalii Tema */}
+                  <div className="flex-1 border-l border-slate-100 md:pl-6">
                     <div className="bg-slate-50 rounded-lg p-4 mb-4">
-                      <div className="flex items-center gap-2 mb-2">
-                        <BookOpen size={18} className="text-blue-600" />
-                        <span className="font-semibold text-slate-800">
-                          Assigned Topic
-                        </span>
+                      <div className="flex items-center gap-2 mb-1">
+                        <BookOpen size={16} className="text-blue-600" />
+                        <span className="font-semibold text-slate-800 text-sm">Tema Alocată</span>
                       </div>
-                      <p className="text-slate-700">{getTopicTitle(app.topicId)}</p>
+                      <p className="text-slate-800 font-medium">{getTopicTitle(app.topicId)}</p>
                     </div>
 
-                    <div className="border-t border-slate-200 pt-4">
-                      <p className="text-sm font-semibold text-slate-700 mb-2">
-                        Application Motivation
-                      </p>
-                      <p className="text-slate-600 text-sm leading-relaxed">
-                        {app.motivation}
-                      </p>
+                    <div className="mb-4">
+                      <p className="text-xs font-bold text-slate-500 uppercase mb-1">Motivație la aplicare</p>
+                      <p className="text-slate-600 text-sm italic">"{app.motivation}"</p>
                     </div>
 
-                    <div className="mt-4 flex items-center gap-2 text-sm text-slate-500">
-                      <span>Accepted on {new Date(app.appliedAt).toLocaleDateString()}</span>
+                    {/* Link-uri Utile */}
+                    <div className="flex gap-4 pt-2 border-t border-slate-100">
+                        {app.cvUrl && (
+                            <a href={app.cvUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-blue-600 text-sm hover:underline">
+                                <ExternalLink size={14} /> CV Student
+                            </a>
+                        )}
+                        {app.portfolioUrl && (
+                            <a href={app.portfolioUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-purple-600 text-sm hover:underline">
+                                <ExternalLink size={14} /> Portofoliu
+                            </a>
+                        )}
                     </div>
                   </div>
                 </div>
