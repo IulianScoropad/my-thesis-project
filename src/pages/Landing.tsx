@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LogIn, AlertCircle, Copy, Check, GraduationCap } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
-
+import logoNou from '../assets/logo-nou.png';
 
 export const Landing: React.FC = () => {
   const navigate = useNavigate();
@@ -59,12 +59,10 @@ export const Landing: React.FC = () => {
   return (
     <div className="min-h-screen bg-transparent flex items-center justify-center p-4">
       <div className="max-w-5xl w-full grid lg:grid-cols-2 gap-8">
-        <div className="bg-white rounded-2xl shadow-xl p-8 lg:p-10">
+        <div className="bg-white/80 backdrop-blur-md rounded-2xl shadow-xl p-8 lg:p-10">
           <div className="mb-8">
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center">
-                <GraduationCap className="text-white" size={28} />
-              </div>
+              <img src={logoNou} alt="Logo MyThesis" className="w-36 h-36 object-contain" />
               <h1 className="text-3xl font-bold text-slate-800">
                 MyThesis
               </h1>
@@ -112,7 +110,7 @@ export const Landing: React.FC = () => {
 
             <button
               type="submit"
-              className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors flex items-center justify-center gap-2"
+              className="w-full btn-grad py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors flex items-center justify-center gap-2"
             >
               <LogIn size={20} />
               Autentificare

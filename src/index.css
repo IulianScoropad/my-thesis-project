@@ -3,17 +3,26 @@
 @tailwind utilities;
 
 @layer base {
+  /* Setăm înălțimea completă pentru a evita marginile albe */
+  html, body, #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
   body {
-    color: #1e293b;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    @apply text-slate-800 antialiased;
+    /* Gradientul "Aurora" setat FIX pe fundal */
     background-image: linear-gradient(to top, #5ee7df 0%, #b490ca 100%);
     background-attachment: fixed;
     background-size: cover;
     background-repeat: no-repeat;
-    min-height: 100vh;
   }
- 
+  
+  /* Asigură-te că containerul principal React este transparent */
+  #root {
+    background-color: transparent;
+  }
 }
 
 @layer utilities {
@@ -53,9 +62,14 @@
   }
 }
 
+
+
+  
+         
+
 /* --- STIL BUTON NOU --- */
 .btn-grad {
-  background-image: linear-gradient(to right, #1D2B64 0%, #F8CDDA  51%, #1D2B64  100%);
+  background-image: linear-gradient(to right, #4b6cb7 0%, #182848  51%, #4b6cb7  100%);
   /* margin: 10px;  <-- Am scos margin-ul ca să se alinieze bine în formulare */
   padding: 15px 30px; /* Ajustat ușor padding-ul */
   text-align: center;

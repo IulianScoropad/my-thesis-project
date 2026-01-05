@@ -5,6 +5,10 @@ import { useAuth } from '../contexts/AuthContext';
 import { useData } from '../contexts/DataContext';
 import { useNavigate } from 'react-router-dom';
 import { mockUsers, additionalStudents } from '../mockData';
+import { MessageCircle } from 'lucide-react'; // Adaugă iconița
+import { ChatWidget } from '../components/ChatWidget'; // Importă widgetul
+import { Project } from '../types'; // Import types
+
 
 export const MyStudents: React.FC = () => {
   const { currentUser } = useAuth();
@@ -13,6 +17,14 @@ export const MyStudents: React.FC = () => {
 
   const myTopics = topics.filter(topic => topic.supervisorId === currentUser?.id);
   const myTopicIds = new Set(myTopics.map(t => t.id));
+  const { projects } = useData(); // Adu projects din context
+  const [activeProject, setActiveProject] = React.useState<Project | null>(null); // State pentru chat
+
+  // Funcție pentru a găsi proiectul studentului
+  const handleOpenChat = (studentId: string) => {
+    const project = projects.find(p => p.studentId === studentId && p.supervisorId === currentUser?.id);
+    if (project) setActiveProject(project);
+  };
 
   // Găsim studenții aprobați
   const acceptedApplications = applications.filter(
@@ -42,7 +54,7 @@ export const MyStudents: React.FC = () => {
           <ArrowLeft size={20} /> Înanpoi la Dashboard
         </button>
 
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 mb-8 p-6 flex items-center gap-4">
+        <div className="bg-white/80 backdrop-blur-md rounded-xl shadow-sm border border-slate-200 mb-8 p-6 flex items-center gap-4">
             <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
               <Users className="text-green-600" size={24} />
             </div>
@@ -53,7 +65,7 @@ export const MyStudents: React.FC = () => {
         </div>
 
         {acceptedApplications.length === 0 ? (
-          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-12 text-center">
+          <div className="bg-white/80 backdrop-blur-md rounded-xl shadow-sm border border-slate-200 p-12 text-center">
               <Users className="mx-auto text-slate-300 mb-4" size={64} />
               <h3 className="text-xl font-semibold text-slate-800 mb-2">Nu ai studenți încă</h3>
               <p className="text-slate-600">Aici vor apărea studenții după ce le aprobi aplicațiile.</p>
@@ -61,7 +73,7 @@ export const MyStudents: React.FC = () => {
         ) : (
           <div className="grid gap-6">
             {acceptedApplications.map((app) => (
-              <div key={app.id} className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 hover:shadow-md transition-shadow">
+              <div key={app.id} className="bg-white/80 backdrop-blur-md rounded-xl shadow-sm border border-slate-200 p-6 hover:shadow-md transition-shadow">
                 <div className="flex flex-col md:flex-row gap-6">
                   {/* Avatar si Info Student */}
                   <div className="flex items-start gap-4 min-w-[200px]">
@@ -75,6 +87,7 @@ export const MyStudents: React.FC = () => {
                         </div>
                     </div>
                   </div>
+
 
                   {/* Detalii Tema */}
                   <div className="flex-1 border-l border-slate-100 md:pl-6">
@@ -104,13 +117,24 @@ export const MyStudents: React.FC = () => {
                             </a>
                         )}
                     </div>
+                    <button 
+                  onClick={() => handleOpenChat(app.studentId)}
+                  className="absolute top-6 right-6 btn-grad p-2 rounded-full shadow-lg hover:scale-105 transition-transform"
+                  title="Deschide Chat & Evaluare"
+                >
+                  <MessageCircle size={20} className="text-white" />
+                </button>
                   </div>
                 </div>
+                
               </div>
             ))}
           </div>
         )}
       </div>
+      {activeProject && (
+        <ChatWidget project={activeProject} onClose={() => setActiveProject(null)} />
+      )}
     </Layout>
   );
 };

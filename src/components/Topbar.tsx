@@ -1,8 +1,9 @@
 import React from 'react';
-import { Users, LogOut, GraduationCap } from 'lucide-react';
+import { Users, LogOut} from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { mockUsers } from '../mockData';
+import logoNou from '../assets/logo-nou.png';
 
 interface TopbarProps {
   title: string;
@@ -28,17 +29,16 @@ export const Topbar: React.FC<TopbarProps> = ({ title }) => {
   };
 
   return (
-    <div className="h-16 bg-white border-b border-slate-200 fixed top-0 left-0 right-0 z-30 shadow-sm">
+    <div className="h-16 bg-white/80 backdrop-blur-md border-b border-slate-200 fixed top-0 left-0 right-0 z-30 shadow-sm">
       <div className="h-full px-4 lg:px-8 flex items-center justify-between max-w-[1920px] mx-auto">
         <div className="flex items-center gap-6">
           <button
             onClick={handleLogoClick}
             className="flex items-center gap-3 hover:opacity-80 transition-opacity"
           >
-            <GraduationCap size={32} className="text-blue-600" />
+            <img src={logoNou} alt="Logo MyThesis" className="w-12 h-12 object-contain" />
             <div>
               <h1 className="text-xl font-bold text-slate-800">MyThesis</h1>
-              <p className="text-xs text-slate-500 hidden sm:block">Research Platform</p>
             </div>
           </button>
           <div className="hidden lg:block h-8 w-px bg-slate-200" />

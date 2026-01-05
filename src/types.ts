@@ -78,6 +78,8 @@ export interface ProjectFile {
   uploadedAt: string;
   uploadedBy: string;
   version: number;
+  similarityReport?: string; // NOU
+  feedback?: string;         // NOU
 }
 
 export interface Message {
@@ -97,3 +99,40 @@ export interface Meeting {
   location?: string;
   scheduledBy: string;
 }
+
+export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
+  // ... (state-uri existente)
+
+  // MODIFICĂM funcția addFile existentă cu aceasta nouă:
+  const addFile = (projectId: string, file: ProjectFile) => {
+    // 1. Adăugăm fișierul imediat
+    setProjects(prev =>
+      prev.map(project =>
+        project.id === projectId
+          ? { ...project, files: [file, ...project.files] }
+          : project
+      )
+    );
+
+    // 2. Simulăm generarea raportului de similaritate după 2 secunde (doar pentru studenți)
+    if (file.uploadedBy.includes('student')) {
+      setTimeout(() => {
+        const similarityScore = Math.floor(Math.random() * 20); // 0-20% random
+        
+        setProjects(prev =>
+          prev.map(project =>
+            project.id === projectId
+              ? {
+                  ...project,
+                  files: project.files.map(f => 
+                    f.id === file.id 
+                      ? { ...f, similarityReport: `${similarityScore}%`, status: 'reviewed' } // Adăugăm câmpuri noi (vezi types mai jos)
+                      : f
+                  )
+                }
+              : project
+          )
+        );
+      }, 2000);
+    }
+  };

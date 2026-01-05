@@ -5,13 +5,16 @@ import { mockUsers } from '../mockData';
 import { useAuth } from '../contexts/AuthContext';
 import { useData } from '../contexts/DataContext';
 import { Topic } from '../types';
+import { ChatWidget } from '../components/ChatWidget'; // Import
+import { MessageCircle, UploadCloud } from 'lucide-react'; // Import icons
+
 
 export const StudentDashboard: React.FC = () => {
   const { currentUser } = useAuth();
-  const { topics, applications, addApplication, getTopicSlotInfo, projects } = useData();
+  const { topics, applications, addApplication, getTopicSlotInfo, projects, addFile } = useData();
   const [filter, setFilter] = useState<'all' | Topic['type']>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  
+  const [activeChatProject, setActiveChatProject] = useState<any | null>(null);
   // State pentru Modal Aplicare
   const [showModal, setShowModal] = useState(false);
   const [selectedTopic, setSelectedTopic] = useState<Topic | null>(null);
@@ -66,26 +69,42 @@ export const StudentDashboard: React.FC = () => {
     return myApplications.find(app => app.topicId === topicId);
   };
 
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>, project: any) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      const newFile = {
+        id: `f-${Date.now()}`,
+        name: file.name,
+        size: `${(file.size / 1024 / 1024).toFixed(2)} MB`,
+        type: file.type,
+        uploadedAt: new Date().toISOString(),
+        uploadedBy: 'student',
+        version: project.files.length + 1
+      };
+      addFile(project.id, newFile);
+    }
+  };
+
   return (
     <Layout title="Student Dashboard">
       <div className="max-w-7xl mx-auto">
         {/* Statistici */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <div className="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
+          <div className="bg-white/80 backdrop-blur-md rounded-xl shadow-sm p-6 border border-slate-200">
              <div className="flex justify-between items-center">
                 <div><p className="text-sm font-medium text-slate-600">Proiecte Active</p>
                 <p className="text-3xl font-bold text-slate-800">{myProjects.length}</p></div>
                 <Briefcase className="text-green-600" size={24} />
              </div>
           </div>
-          <div className="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
+          <div className="bg-white/80 backdrop-blur-md rounded-xl shadow-sm p-6 border border-slate-200">
              <div className="flex justify-between items-center">
                 <div><p className="text-sm font-medium text-slate-600">Aplicații Trimise</p>
                 <p className="text-3xl font-bold text-slate-800">{myApplications.length}</p></div>
                 <Users className="text-indigo-600" size={24} />
              </div>
           </div>
-          <div className="bg-white rounded-xl shadow-sm p-6 border border-slate-200">
+          <div className="bg-white/80 backdrop-blur-md rounded-xl shadow-sm p-6 border border-slate-200">
             <div className="flex justify-between items-center">
                 <div><p className="text-sm font-medium text-slate-600">Disponibile</p>
                 <p className="text-3xl font-bold text-slate-800">{filteredTopics.length}</p></div>
@@ -104,10 +123,24 @@ export const StudentDashboard: React.FC = () => {
                   <div>
                     <h4 className="font-bold text-green-900">{project.title}</h4>
                     <p className="text-sm text-green-700">Coordonator: {getSupervisorName(project.supervisorId)}</p>
+                    
+                    {/* BUTON UPLOAD DRAFT */}
+                    <div className="mt-2 flex items-center gap-2">
+                      <label className="cursor-pointer bg-white text-green-700 px-3 py-1 rounded border border-green-300 text-xs font-bold hover:bg-green-100 flex items-center gap-1">
+                        <UploadCloud size={14} /> Încarcă Draft / Raport
+                        <input type="file" className="hidden" onChange={(e) => handleFileUpload(e, project)} />
+                      </label>
+                      <span className="text-xs text-green-600 italic">Auto-Check Similaritate</span>
+                    </div>
                   </div>
-                  <span className="px-3 py-1 bg-white text-green-700 text-xs font-bold rounded shadow-sm">
-                    ACTIV
-                  </span>
+
+                  {/* BUTON DESCHIDERE CHAT */}
+                  <button 
+                    onClick={() => setActiveChatProject(project)}
+                    className="btn-grad p-3 rounded-full shadow-lg"
+                  >
+                    <MessageCircle size={20} className="text-white" />
+                  </button>
                 </div>
               ))}
             </div>
@@ -115,7 +148,7 @@ export const StudentDashboard: React.FC = () => {
         )}
 
         {/* Filtrare si Lista Teme */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+        <div className="bg-white/80 backdrop-blur-md rounded-xl shadow-sm border border-slate-200 p-6">
           <div className="flex flex-col md:flex-row gap-4 mb-6">
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-3 text-slate-400" size={20} />
@@ -160,7 +193,7 @@ export const StudentDashboard: React.FC = () => {
       {/* Modal Aplicare */}
       {showModal && selectedTopic && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6">
+          <div className="bg-white/80 backdrop-blur-md rounded-2xl max-w-lg w-full p-6">
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-xl font-bold">Aplică: {selectedTopic.title}</h3>
               <button onClick={() => setShowModal(false)}><X size={24} /></button>
@@ -186,6 +219,10 @@ export const StudentDashboard: React.FC = () => {
             </div>
           </div>
         </div>
+      )}
+
+      {activeChatProject && (
+        <ChatWidget project={activeChatProject} onClose={() => setActiveChatProject(null)} />
       )}
     </Layout>
   );
